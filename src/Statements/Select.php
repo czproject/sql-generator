@@ -13,8 +13,6 @@ use CzProject\SqlGenerator\TableName;
 use function is_int;
 use function is_string;
 
-require_once __DIR__ . '/../../vendor/autoload.php'; // We're using `array_is_list` which is PHP 8.1+
-
 /**
  * @phpstan-type Join array{0: string | TableName | self, 1: array<array-key, mixed | Where> | list<string>, 2?: 'inner' | 'left' | null}
  * @phpstan-type Order array{0: string, 1?: 'asc' | 'desc' | null}
