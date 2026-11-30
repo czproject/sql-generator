@@ -1,47 +1,33 @@
 <?php
+declare(strict_types=1);
 
-	declare(strict_types=1);
+namespace CzProject\SqlGenerator;
 
-	namespace CzProject\SqlGenerator;
+class TableName
+{
+    /** @var list<string> */
+    private array $parts;
 
+    public function __construct(string ...$parts)
+    {
+        $this->parts = array_values($parts);
+    }
 
-	class TableName
-	{
-		/** @var string[] */
-		private $parts;
+    public function toString(Driver $driver): string
+    {
+        $res = [];
 
+        foreach ($this->parts as $part) {
+            $res[] = $driver->escapeIdentifier($part);
+        }
 
-		/**
-		 * @param string ...$parts
-		 */
-		public function __construct(...$parts)
-		{
-			$this->parts = $parts;
-		}
+        return implode('.', $res);
+    }
 
+    public static function create(string $name): self
+    {
+        $parts = explode('.', $name);
 
-		/**
-		 * @return string
-		 */
-		public function toString(IDriver $driver)
-		{
-			$res = [];
-
-			foreach ($this->parts as $part) {
-				$res[] = $driver->escapeIdentifier($part);
-			}
-
-			return implode('.', $res);
-		}
-
-
-		/**
-		 * @param  string $name
-		 * @return self
-		 */
-		public static function create($name)
-		{
-			$parts = explode('.', $name);
-			return new self(...$parts);
-		}
-	}
+        return new self(...$parts);
+    }
+}

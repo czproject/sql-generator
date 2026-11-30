@@ -1,54 +1,84 @@
 <?php
+declare(strict_types=1);
 
-	declare(strict_types=1);
+use CzProject\SqlGenerator\Drivers\DateParserTrait;
+use CzProject\SqlGenerator\Driver;
 
-	namespace Tests;
+class DummyDriver implements Driver
+{
+    use DateParserTrait;
 
-	use CzProject\SqlGenerator\IDriver;
+    /**
+     * @var string[]
+     */
+    private const TRANSACTION = [
+        'start' => 'BEGIN;',
+        'commit' => 'COMMIT;',
+        'rollback' => 'ROLLBACK',
+    ];
 
+    private const LAST_ID = 'LAST_INSERT_ID()';
 
-	class DummyDriver implements IDriver
-	{
-		public function escapeIdentifier($value)
-		{
-			// @see http://dev.mysql.com/doc/refman/5.0/en/identifiers.html
-			// @see http://api.dibiphp.com/2.3.2/source-drivers.DibiMySqlDriver.php.html#307
-			return '`' . str_replace('`', '``', $value) . '`';
-		}
+    public function escapeIdentifier(string $value): string
+    {
+        // @see http://dev.mysql.com/doc/refman/5.0/en/identifiers.html
+        // @see http://api.dibiphp.com/2.3.2/source-drivers.DibiMySqlDriver.php.html#307
+        return '`' . str_replace('`', '``', $value) . '`';
+    }
 
+    public function escapeText(string $value): string
+    {
+        // https://dev.mysql.com/doc/refman/5.5/en/string-literals.html
+        // http://us3.php.net/manual/en/function.mysql-real-escape-string.php#101248
+        return '\'' . str_replace(
+            ['\\', "\0", "\n", "\r", "\t", "'", '"', "\x1a"],
+            ['\\\\', '\\0', '\\n', '\\r', '\\t', "\\'", '\\"', '\\Z'],
+            $value
+        ) . '\'';
+    }
 
-		public function escapeText($value)
-		{
-			// https://dev.mysql.com/doc/refman/5.5/en/string-literals.html
-			// http://us3.php.net/manual/en/function.mysql-real-escape-string.php#101248
-			return '\'' . str_replace(
-				['\\', "\0", "\n", "\r", "\t", "'", '"', "\x1a"],
-				['\\\\', '\\0', '\\n', '\\r', '\\t', "\\'", '\\"', '\\Z'],
-				$value
-			) . '\'';
-		}
+    public function escapeBool(bool $value): string
+    {
+        return $value ? 'TRUE' : 'FALSE';
+    }
 
+    public function escapeDate(DateTimeInterface|string $value): string
+    {
+        return $this->dateFormat($value, "'Y-m-d'");
+    }
 
-		public function escapeBool($value)
-		{
-			return $value ? 'TRUE' : 'FALSE';
-		}
+    public function escapeDateTime(DateTimeInterface|string $value): string
+    {
+        return $this->dateFormat($value, "'Y-m-d H:i:s'");
+    }
 
+    public function transaction(string $action): string
+    {
+        return self::TRANSACTION[$action];
+    }
 
-		public function escapeDate($value)
-		{
-			if (!($value instanceof \DateTime) && !($value instanceof \DateTimeInterface)) {
-				$value = new \DateTime($value);
-			}
-			return $value->format("'Y-m-d'");
-		}
+    public function lastId(): string
+    {
+        return self::LAST_ID;
+    }
 
+    public function supportsInsertSet(): bool
+    {
+        return false;
+    }
 
-		public function escapeDateTime($value)
-		{
-			if (!($value instanceof \DateTime) && !($value instanceof \DateTimeInterface)) {
-				$value = new \DateTime($value);
-			}
-			return $value->format("'Y-m-d H:i:s'");
-		}
-	}
+    public function supportsTableRename(): bool
+    {
+        return false;
+    }
+
+    public function supportsColumnRename(): bool
+    {
+        return false;
+    }
+
+    public function supportsColumnModify(): bool
+    {
+        return false;
+    }
+}

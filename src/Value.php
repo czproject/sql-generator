@@ -1,40 +1,34 @@
 <?php
+declare(strict_types=1);
 
-	declare(strict_types=1);
+namespace CzProject\SqlGenerator;
 
-	namespace CzProject\SqlGenerator;
+use DateTimeInterface;
+use Stringable;
 
+class Value
+{
+    /**
+     * @param scalar|Stringable|DateTimeInterface $value
+     */
+    public function __construct(
+        private int|float|bool|string|Stringable|DateTimeInterface $value,
+    ) {
+    }
 
-	class Value
-	{
-		/** @var scalar|\Stringable|\DateTimeInterface */
-		private $value;
+    /**
+     * @throws InvalidArgumentException
+     */
+    public function toString(Driver $driver): string
+    {
+        return Helpers::formatValue($this->value, $driver);
+    }
 
-
-		/**
-		 * @param scalar|\Stringable|\DateTimeInterface $value
-		 */
-		public function __construct($value)
-		{
-			$this->value = $value;
-		}
-
-
-		/**
-		 * @return string
-		 */
-		public function toString(IDriver $driver)
-		{
-			return Helpers::formatValue($this->value, $driver);
-		}
-
-
-		/**
-		 * @param  scalar|\Stringable|\DateTimeInterface $value
-		 * @return self
-		 */
-		public static function create($value)
-		{
-			return new self($value);
-		}
-	}
+    /**
+     * @param scalar|Stringable|DateTimeInterface $value
+     */
+    public static function create(int|float|bool|string|Stringable|DateTimeInterface $value): self
+    {
+        return new self($value);
+    }
+}

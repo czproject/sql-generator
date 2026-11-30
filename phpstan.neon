@@ -1,10 +1,11 @@
 parameters:
-	level: max
-
-	paths:
-		- src
-		- tests
-
-	fileExtensions:
-		- php
-		- phpt
+    level: max
+    paths:
+        - src
+        - tests
+        - .php-cs-fixer.dist.php
+    fileExtensions:
+        - php
+        - phpt
+    strictRules:
+        disallowedShortTernary: false
