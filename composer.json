@@ -13,7 +13,7 @@
 		{"type": "other", "url": "https://www.janpecha.cz/donate/"}
 	],
 	"require": {
-		"php": "8.0 - 8.4"
+		"php": "8.0 - 8.5"
 	},
 	"autoload": {
 		"classmap": ["src/"]
