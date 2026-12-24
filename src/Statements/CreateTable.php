@@ -66,11 +66,11 @@
 		 */
 		public function addIndex($name, $type)
 		{
-			if (isset($this->indexes[$name])) {
+			if (isset($this->indexes[(string) $name])) {
 				throw new DuplicateException("Index '$name' already exists.");
 			}
 
-			return $this->indexes[$name] = new IndexDefinition($name, $type);
+			return $this->indexes[(string) $name] = new IndexDefinition($name, $type);
 		}
 
 
@@ -83,11 +83,11 @@
 		 */
 		public function addForeignKey($name, $columns, $targetTable, $targetColumns)
 		{
-			if (isset($this->foreignKeys[$name])) {
+			if (isset($this->foreignKeys[(string) $name])) {
 				throw new DuplicateException("Foreign key '$name' already exists.");
 			}
 
-			return $this->foreignKeys[$name] = new ForeignKeyDefinition($name, $columns, $targetTable, $targetColumns);
+			return $this->foreignKeys[(string) $name] = new ForeignKeyDefinition($name, $columns, $targetTable, $targetColumns);
 		}
 
 
